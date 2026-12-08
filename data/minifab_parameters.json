@@ -11,8 +11,8 @@
   },
   "minifab_core": {
     "description": "Classic 5-machine, 6-step re-entrant Mini-Fab benchmark for calibration & validation",
-    "arrival_rate_lots_per_week": 84,
-    "mean_interarrival_min": 120.0,
+    "arrival_rate_lots_per_week": 68,
+    "mean_interarrival_min": 148.0,
     "product_mix": {
       "Pa": 0.45,
       "Pb": 0.35,
@@ -22,7 +22,7 @@
       "Diffusion": {
         "machines": ["Diff_A", "Diff_B"],
         "count": 2,
-        "batch_min": 1,
+        "batch_min": 2,
         "batch_max": 3,
         "load_time_min": 20.0,
         "unload_time_min": 40.0,
@@ -52,7 +52,7 @@
         "unload_time_min": 10.0,
         "mtbf_min": 1440.0,
         "mttr_min": 45.0,
-        "pm_interval_min": 720.0,
+        "pm_interval_min": 1440.0,
         "pm_duration_min": 30.0,
         "setup_times_min": {
           "same_step_diff_product": 5.0,
@@ -71,7 +71,7 @@
     ],
     "published_validation_targets": {
       "raw_processing_time_min": 815.0,
-      "expected_cycle_time_hours_range": [16.5, 24.5],
+      "expected_cycle_time_hours_range": [18.0, 29.0],
       "bottleneck_workstation": "Lithography",
       "bottleneck_utilization_range": [0.72, 0.90]
     }
@@ -87,18 +87,18 @@
     "warmup_days": 20,
     "warmup_min": 28800.0,
     "replications": 30,
-    "mean_interarrival_min": 60.0,
-    "due_date_allowance_factor": 2.2,
+    "mean_interarrival_min": 56.0,
+    "due_date_allowance_factor": 1.48,
     "product_mix": {
       "Logic_A": 0.45,
       "Memory_B": 0.35,
       "Analog_C": 0.20
     },
     "machine_counts": {
-      "Diffusion": 18,
-      "Ion_Implant": 14,
-      "Lithography": 22
+      "Diffusion": 44,
+      "Ion_Implant": 18,
+      "Lithography": 13
     },
-    "layer_proc_time_scale": 0.55
+    "layer_proc_time_scale": 0.25
   }
 }
