@@ -1,0 +1,104 @@
+{
+  "metadata": {
+    "name": "Semiconductor Wafer Fab Benchmark Parameters",
+    "sources": [
+      "Spier & Kempf (1995) / NIST Mini-Fab (WSC 2005 Paper 271)",
+      "Qi, Tang & Sivakumar (WSC 2002 Paper 193 - SEMATECH)",
+      "Bauer et al. (2023) CoJoSim (Applied Sciences 13(6):3615)",
+      "Kopp et al. (2020) SMT2020 Testbed"
+    ],
+    "time_unit": "minutes"
+  },
+  "minifab_core": {
+    "description": "Classic 5-machine, 6-step re-entrant Mini-Fab benchmark for calibration & validation",
+    "arrival_rate_lots_per_week": 84,
+    "mean_interarrival_min": 120.0,
+    "product_mix": {
+      "Pa": 0.45,
+      "Pb": 0.35,
+      "TW": 0.20
+    },
+    "workstations": {
+      "Diffusion": {
+        "machines": ["Diff_A", "Diff_B"],
+        "count": 2,
+        "batch_min": 1,
+        "batch_max": 3,
+        "load_time_min": 20.0,
+        "unload_time_min": 40.0,
+        "mtbf_min": null,
+        "mttr_min": null,
+        "pm_interval_min": 1440.0,
+        "pm_duration_min": 45.0
+      },
+      "Ion_Implant": {
+        "machines": ["Imp_C", "Imp_D"],
+        "count": 2,
+        "batch_min": 1,
+        "batch_max": 1,
+        "load_time_min": 15.0,
+        "unload_time_min": 15.0,
+        "mtbf_min": 720.0,
+        "mttr_min": 60.0,
+        "pm_interval_min": 1440.0,
+        "pm_duration_min": 30.0
+      },
+      "Lithography": {
+        "machines": ["Litho_E"],
+        "count": 1,
+        "batch_min": 1,
+        "batch_max": 1,
+        "load_time_min": 10.0,
+        "unload_time_min": 10.0,
+        "mtbf_min": 1440.0,
+        "mttr_min": 45.0,
+        "pm_interval_min": 720.0,
+        "pm_duration_min": 30.0,
+        "setup_times_min": {
+          "same_step_diff_product": 5.0,
+          "diff_step_same_product": 10.0,
+          "diff_step_diff_product": 12.0
+        }
+      }
+    },
+    "steps": [
+      {"step": 1, "workstation": "Diffusion", "operation": "Oxidation_Diff_1", "proc_time_min": 225.0},
+      {"step": 2, "workstation": "Ion_Implant", "operation": "Implant_1", "proc_time_min": 30.0},
+      {"step": 3, "workstation": "Lithography", "operation": "Litho_Expose_1", "proc_time_min": 55.0},
+      {"step": 4, "workstation": "Ion_Implant", "operation": "Implant_2", "proc_time_min": 50.0},
+      {"step": 5, "workstation": "Diffusion", "operation": "Anneal_Diff_2", "proc_time_min": 225.0},
+      {"step": 6, "workstation": "Lithography", "operation": "Litho_Trim_2", "proc_time_min": 10.0}
+    ],
+    "published_validation_targets": {
+      "raw_processing_time_min": 815.0,
+      "expected_cycle_time_hours_range": [16.5, 24.5],
+      "bottleneck_workstation": "Lithography",
+      "bottleneck_utilization_range": [0.72, 0.90]
+    }
+  },
+  "scaled_fab_120": {
+    "description": "Full-scale 120-step re-entrant fab (20 mask layers x 6 operations) over 6 simulated months",
+    "num_layers": 20,
+    "steps_per_layer": 6,
+    "total_steps_per_product": 120,
+    "horizon_months": 6,
+    "horizon_days": 180,
+    "horizon_min": 259200.0,
+    "warmup_days": 20,
+    "warmup_min": 28800.0,
+    "replications": 30,
+    "mean_interarrival_min": 60.0,
+    "due_date_allowance_factor": 2.2,
+    "product_mix": {
+      "Logic_A": 0.45,
+      "Memory_B": 0.35,
+      "Analog_C": 0.20
+    },
+    "machine_counts": {
+      "Diffusion": 18,
+      "Ion_Implant": 14,
+      "Lithography": 22
+    },
+    "layer_proc_time_scale": 0.55
+  }
+}
