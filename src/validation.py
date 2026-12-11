@@ -75,7 +75,7 @@ def detect_warmup_welch(
 def _run_minifab_rep(args: tuple[int, float, float]) -> dict[str, Any]:
     seed, horizon_days, warmup_days = args
     cfg = build_minifab_config(stochastic=True, horizon_days=horizon_days, warmup_days=warmup_days)
-    res = run_fab_simulation(cfg, seed=seed, dispatch_rule="FIFO", batch_wait_timeout_min=150.0)
+    res = run_fab_simulation(cfg, seed=seed, dispatch_rule="FIFO")
     return {
         "seed": seed,
         "cycle_time_hours": res.mean_cycle_time_hours,
