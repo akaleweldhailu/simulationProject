@@ -13,6 +13,8 @@
     "description": "Classic 5-machine, 6-step re-entrant Mini-Fab benchmark for calibration & validation",
     "arrival_rate_lots_per_week": 68,
     "mean_interarrival_min": 148.0,
+    "due_date_allowance_factor": 2.2,
+    "batch_wait_timeout_min": 150.0,
     "product_mix": {
       "Pa": 0.45,
       "Pb": 0.35,
@@ -88,7 +90,8 @@
     "warmup_min": 28800.0,
     "replications": 30,
     "mean_interarrival_min": 56.0,
-    "due_date_allowance_factor": 1.48,
+    "due_date_allowance_factor": 1.35,
+    "batch_wait_timeout_min": 45.0,
     "product_mix": {
       "Logic_A": 0.45,
       "Memory_B": 0.35,
