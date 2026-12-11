@@ -19,6 +19,7 @@ def test_quick_pipeline_reproduces_all_tables_and_seven_plots(tmp_path) -> None:
         "paired_ttests_vs_fifo.csv",
         "conwip_sensitivity.csv",
         "breakdown_sensitivity.csv",
+        "response_surface.csv",
     ]
     for fname in expected_files:
         assert (tmp_path / fname).exists(), f"Missing output file: {fname}"

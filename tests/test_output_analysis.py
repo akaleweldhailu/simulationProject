@@ -8,6 +8,7 @@ from src.output_analysis import (
     compute_kpi_confidence_intervals,
     fit_response_surface_regression,
     paired_ttest_vs_baseline,
+    save_response_surface_results,
 )
 
 
@@ -67,3 +68,21 @@ def test_batch_means_and_response_surface() -> None:
     y = 0.01 * (x - 95.0) ** 2 + 82.0
     reg = fit_response_surface_regression(pd.DataFrame({"cap": x, "ct": y}), x_col="cap", y_col="ct")
     assert reg["r_squared"] > 0.99
+
+
+def test_save_response_surface_results(tmp_path) -> None:
+    conwip_df = pd.DataFrame(
+        [{"scenario": f"CONWIP_{c}", "ct_mean_h": 80.0 + 0.01 * (c - 95) ** 2} for c in (75, 85, 95, 105, 120)]
+    )
+    bd_df = pd.DataFrame(
+        [
+            {"dispatch_rule": r, "breakdown_scale": s, "ct_mean_h": 82.0 + 4.0 * s + s**2}
+            for r in ("FIFO", "EDD")
+            for s in (0.0, 0.5, 1.0, 1.5, 2.0)
+        ]
+    )
+    out_csv = tmp_path / "response_surface.csv"
+    df = save_response_surface_results(conwip_df, bd_df, out_csv)
+    assert out_csv.exists()
+    assert list(df.columns) == ["model", "term", "coefficient", "std_err", "p_value", "r_squared", "n_points"]
+    assert {"ct_vs_conwip_cap", "ct_vs_breakdown_scale_FIFO", "ct_vs_breakdown_scale_EDD"}.issubset(set(df["model"]))
