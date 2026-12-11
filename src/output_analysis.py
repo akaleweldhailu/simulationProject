@@ -169,13 +169,65 @@ def fit_response_surface_regression(
     return {
         "x_col": x_col,
         "y_col": y_col,
+        "n_points": int(len(x)),
         "r_squared": round(float(model.rsquared), 4),
         "adj_r_squared": round(float(model.rsquared_adj), 4),
         "params": {k: round(float(v), 6) for k, v in model.params.items()},
+        "bse": {k: round(float(v), 6) for k, v in model.bse.items()},
         "pvalues": {k: round(float(v), 6) for k, v in model.pvalues.items()},
         "x_grid": x_grid,
         "y_pred": np.asarray(y_pred, dtype=float),
     }
+
+
+def save_response_surface_results(
+    conwip_df: pd.DataFrame,
+    bd_df: pd.DataFrame,
+    output_csv: Path | str,
+) -> pd.DataFrame:
+    """Fit quadratic OLS response surfaces for CONWIP cap & breakdown scale and save to CSV."""
+    rows: list[dict[str, Any]] = []
+
+    def _append_model(model_name: str, reg: dict[str, Any]) -> None:
+        for term, coef in reg["params"].items():
+            rows.append(
+                {
+                    "model": model_name,
+                    "term": term,
+                    "coefficient": coef,
+                    "std_err": reg["bse"][term],
+                    "p_value": reg["pvalues"][term],
+                    "r_squared": reg["r_squared"],
+                    "n_points": reg["n_points"],
+                }
+            )
+
+    conwip_sub = conwip_df[conwip_df["scenario"].astype(str).str.startswith("CONWIP_")].copy()
+    if len(conwip_sub) >= 4:
+        conwip_sub["cap"] = conwip_sub["scenario"].astype(str).str.replace("CONWIP_", "", regex=False).astype(float)
+        _append_model("ct_vs_conwip_cap", fit_response_surface_regression(conwip_sub, x_col="cap", y_col="ct_mean_h"))
+
+    if "dispatch_rule" in bd_df.columns:
+        for rule, grp in bd_df.groupby("dispatch_rule", sort=False):
+            if len(grp) >= 4:
+                _append_model(
+                    f"ct_vs_breakdown_scale_{rule}",
+                    fit_response_surface_regression(grp, x_col="breakdown_scale", y_col="ct_mean_h"),
+                )
+    elif len(bd_df) >= 4:
+        _append_model(
+            "ct_vs_breakdown_scale",
+            fit_response_surface_regression(bd_df, x_col="breakdown_scale", y_col="ct_mean_h"),
+        )
+
+    out_df = pd.DataFrame(
+        rows,
+        columns=["model", "term", "coefficient", "std_err", "p_value", "r_squared", "n_points"],
+    )
+    out = Path(output_csv)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out_df.to_csv(out, index=False)
+    return out_df
 
 
 def save_analysis_tables(

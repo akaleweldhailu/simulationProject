@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import time
 from typing import Any
@@ -16,7 +17,7 @@ from typing import Any
 from src.experiments import DEFAULT_SCENARIOS, run_experiment_suite
 from src.fab_config import DEFAULT_OBS_PATH
 from src.input_modeling import save_fitted_report
-from src.output_analysis import save_analysis_tables
+from src.output_analysis import save_analysis_tables, save_response_surface_results
 from src.plots import generate_all_plots
 from src.scenario_comparison import (
     build_scenario_comparison_table,
@@ -44,9 +45,18 @@ def run_pipeline(mode: str = "full", output_dir: Path | str = "outputs") -> dict
         val_reps = 30
         horizon_days = 180.0
         warmup_days = 20.0
-        sweep_reps = 10
+        sweep_reps = 30
     else:
         raise ValueError(f"Unsupported mode '{mode}'. Choose 'full' or 'quick'.")
+
+    workers = max(1, (os.cpu_count() or 2) - 1)
+    scaled_runs = len(DEFAULT_SCENARIOS) * n_reps + 6 * sweep_reps + 12 * sweep_reps
+    est_sec_per_run = 36.0 * (horizon_days / 180.0)
+    est_minutes = (scaled_runs * est_sec_per_run / workers) / 60.0
+    print(
+        f"Starting '{mode}' study: {val_reps} Mini-Fab validation runs + {scaled_runs} scaled-fab runs "
+        f"across {workers} worker processes (estimated runtime: ~{est_minutes:.1f} min)..."
+    )
 
     print(f"[1/6] Fitting Ch. 3 input distributions from {DEFAULT_OBS_PATH.name}...")
     fitted_df = save_fitted_report(DEFAULT_OBS_PATH, out / "fitted_distributions.csv")
@@ -88,6 +98,7 @@ def run_pipeline(mode: str = "full", output_dir: Path | str = "outputs") -> dict
         warmup_days=warmup_days,
         output_csv=out / "breakdown_sensitivity.csv",
     )
+    response_surface_df = save_response_surface_results(conwip_df, bd_df, out / "response_surface.csv")
 
     print("[6/6] Generating 7 publication figures...")
     plot_paths = generate_all_plots(
@@ -115,6 +126,7 @@ def run_pipeline(mode: str = "full", output_dir: Path | str = "outputs") -> dict
         "summary_df": summary_df,
         "ci_df": ci_df,
         "ttest_df": ttest_df,
+        "response_surface_df": response_surface_df,
         "plot_paths": plot_paths,
     }
 

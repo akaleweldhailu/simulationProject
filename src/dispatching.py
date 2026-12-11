@@ -71,13 +71,14 @@ def run_fab_simulation(
     dispatch_rule: str = "FIFO",
     lot_release_policy: str = "open",
     conwip_cap: int | None = None,
-    batch_wait_timeout_min: float = 45.0,
+    batch_wait_timeout_min: float | None = None,
 ) -> SimulationResult:
     """Convenience runner combining FabConfig, dispatching rule, and PEGSimulator."""
     policy = lot_release_policy.lower()
     if policy not in VALID_RELEASE_POLICIES:
         raise ValueError(f"Unknown lot release policy '{lot_release_policy}'.")
-    selector = make_selector(dispatch_rule, batch_wait_timeout_min=batch_wait_timeout_min)
+    timeout = config.batch_wait_timeout_min if batch_wait_timeout_min is None else batch_wait_timeout_min
+    selector = make_selector(dispatch_rule, batch_wait_timeout_min=timeout)
     sim = PEGSimulator(
         config=config,
         seed=seed,
@@ -85,6 +86,6 @@ def run_fab_simulation(
         selector=selector,
         lot_release_policy=policy,
         conwip_cap=conwip_cap,
-        batch_wait_timeout_min=batch_wait_timeout_min,
+        batch_wait_timeout_min=timeout,
     )
     return sim.run()

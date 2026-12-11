@@ -25,6 +25,7 @@ class FabConfig:
     product_mix: dict[str, float]
     mean_interarrival_min: float
     due_date_allowance_factor: float
+    batch_wait_timeout_min: float
     horizon_min: float
     warmup_min: float
     stochastic: bool = True
@@ -118,7 +119,8 @@ def build_minifab_config(
         routes=routes,
         product_mix={k: float(v) for k, v in core["product_mix"].items()},
         mean_interarrival_min=float(core["mean_interarrival_min"]),
-        due_date_allowance_factor=2.2,
+        due_date_allowance_factor=float(core["due_date_allowance_factor"]),
+        batch_wait_timeout_min=float(core["batch_wait_timeout_min"]),
         horizon_min=horizon_days * 1440.0,
         warmup_min=warmup_days * 1440.0,
         stochastic=stochastic,
@@ -191,6 +193,7 @@ def build_scaled_fab_config(
         product_mix={k: float(v) for k, v in scaled["product_mix"].items()},
         mean_interarrival_min=float(scaled["mean_interarrival_min"]),
         due_date_allowance_factor=float(scaled["due_date_allowance_factor"]),
+        batch_wait_timeout_min=float(scaled["batch_wait_timeout_min"]),
         horizon_min=h_min,
         warmup_min=w_min,
         stochastic=stochastic,
